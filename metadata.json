@@ -1,0 +1,8 @@
+{
+  "name": "VisionLedger",
+  "description": "Digitally transform Africa's informal economy by converting physical sales notebooks into financial identities using Gemini AI. Capture photos of registers to extract sales, credits, and expenses for financial tracking and inclusion.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
