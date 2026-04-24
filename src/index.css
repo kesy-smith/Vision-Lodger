@@ -22,6 +22,17 @@
   }
 }
 
+@layer utilities {
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    body {
+      background-color: white !important;
+    }
+  }
+}
+
 .font-serif {
   font-family: var(--font-serif);
 }

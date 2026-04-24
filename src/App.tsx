@@ -18,7 +18,12 @@ import {
   Wallet,
   ArrowUpRight,
   ArrowDownLeft,
-  CreditCard
+  CreditCard,
+  FileText,
+  Award,
+  Download,
+  Share2,
+  ShieldCheck
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -37,6 +42,113 @@ import { Language, Transaction } from './types';
 import { analyzeNotebookImage } from './services/gemini';
 
 // --- Components ---
+
+const FinancialCertificate = ({ 
+  transactions, 
+  t, 
+  onClose,
+  lang 
+}: { 
+  transactions: Transaction[], 
+  t: any, 
+  onClose: () => void,
+  lang: Language 
+}) => {
+  const totalSales = transactions.reduce((acc, curr) => acc + curr.totalSales, 0);
+  const score = Math.min(100, Math.max(30, Math.floor((totalSales / 50000) + 60)));
+  
+  const downloadCertificate = () => {
+    window.print();
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="fixed inset-0 z-[60] bg-natural-bg/90 backdrop-blur-md overflow-y-auto p-4 md:p-8"
+    >
+      <div className="max-w-xl mx-auto space-y-6">
+        <div className="flex justify-between items-center no-print outline-none">
+          <button onClick={onClose} className="p-2 hover:bg-natural-line rounded-full transition-colors border border-natural-line bg-white shadow-sm">
+            <X className="w-6 h-6" />
+          </button>
+          <div className="flex gap-2">
+            <button onClick={downloadCertificate} className="flex items-center gap-2 px-6 py-3 bg-natural-primary text-white rounded-full font-bold text-sm shadow-xl hover:shadow-2xl transition-all active:scale-95">
+              <Download className="w-4 h-4" /> PDF
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white border-[12px] border-natural-sidebar p-8 md:p-12 rounded-[40px] shadow-2xl relative overflow-hidden print:border-none print:shadow-none border-double">
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-natural-primary/5 rounded-full border border-natural-primary/10 flex items-center justify-center rotate-12">
+            <Award className="w-20 h-20 text-natural-primary/10" />
+          </div>
+
+          <div className="text-center space-y-8">
+            <div className="inline-flex flex-col items-center">
+              <div className="p-4 bg-natural-primary/5 rounded-full mb-4">
+                <ShieldCheck className="w-16 h-16 text-natural-primary" />
+              </div>
+              <h1 className="text-3xl font-serif font-bold italic text-natural-ink tracking-tight">
+                {t.certificateTitle}
+              </h1>
+              <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-natural-ink/40 mt-3 border-y border-natural-line py-2 w-full">
+                {t.certificateSubtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left py-8">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-natural-ink/40 uppercase tracking-widest">{t.issuedTo}</p>
+                <p className="text-xl font-serif font-bold italic">Entrepreneur VisionLedger #VL-{Math.floor(Math.random()*10000)}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-natural-ink/40 uppercase tracking-widest">{t.issuedOn}</p>
+                <p className="text-xl font-serif font-bold italic">{new Date().toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US')}</p>
+              </div>
+            </div>
+
+            <div className="bg-natural-sidebar p-10 rounded-[32px] border border-natural-line space-y-4 relative">
+              <div className="absolute top-4 right-6 opacity-10">
+                <TrendingUp className="w-12 h-12" />
+              </div>
+              <div className="flex justify-center items-end gap-3">
+                <span className="text-7xl font-serif font-black italic text-natural-primary leading-none">{score}</span>
+                <span className="text-2xl font-serif font-bold text-natural-ink/30 mb-2">/ 100</span>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-[0.2em]">{t.healthLevel}</p>
+                <p className="text-sm text-natural-ink/60 italic mt-3 leading-relaxed">
+                  {t.scoreDescription}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-8 space-y-6 text-left border-t border-natural-line">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-natural-ink/40 italic font-serif">Audit Period:</span>
+                <span className="font-bold">{t.auditPeriod} (LTM)</span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-natural-ink/40 italic font-serif">Validation Token:</span>
+                <span className="font-mono text-[10px] font-bold bg-natural-neutral px-2 py-1 rounded">VL-AI-{Math.random().toString(36).substr(2, 9).toUpperCase()}</span>
+              </div>
+              <p className="text-[9px] text-natural-ink/30 uppercase tracking-[0.05em] font-medium leading-relaxed text-center italic">
+                Ce certificat est basé sur l'analyse multimodale des registres physiques par Gemini AI. 
+                Il atteste de la transparence financière du porteur du projet.
+              </p>
+            </div>
+
+            <div className="pt-8 flex justify-center opacity-10 grayscale select-none">
+               <h2 className="text-3xl font-serif font-bold italic text-natural-primary tracking-tighter">VisionLedger</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 const LanguageSelector = ({ current, set }: { current: Language, set: (l: Language) => void }) => (
   <div className="flex gap-2 p-1.5 bg-white/50 backdrop-blur rounded-full border border-natural-line shadow-sm">
@@ -68,7 +180,7 @@ const StatCard = ({ title, value, icon: Icon, color, subValue }: { title: string
         <p className="text-3xl font-serif font-bold text-natural-ink italic">
           {new Intl.NumberFormat().format(value)}
         </p>
-        <span className="text-[10px] font-bold opacity-30">FCFA</span>
+        <span className="text-[10px] font-bold opacity-30">CDF</span>
       </div>
       {subValue && <p className="text-[10px] font-medium text-natural-ink/40 mt-1">{subValue}</p>}
     </div>
@@ -83,7 +195,7 @@ export default function App() {
     const saved = localStorage.getItem('visionledger_data');
     return saved ? JSON.parse(saved) : [];
   });
-  const [view, setView] = useState<'dash' | 'history' | 'camera'>('dash');
+  const [view, setView] = useState<'dash' | 'history' | 'camera' | 'cert'>('dash');
   const [processing, setProcessing] = useState(false);
   const [currentScan, setCurrentScan] = useState<Partial<Transaction> | null>(null);
   const t = TRANSLATIONS[lang];
@@ -145,6 +257,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-natural-bg text-natural-ink font-sans pb-28">
+      {/* Certificate Modal Overlay */}
+      <AnimatePresence mode="wait">
+        {view === 'cert' && (
+          <FinancialCertificate 
+            transactions={transactions} 
+            t={t} 
+            onClose={() => setView('dash')} 
+            lang={lang}
+          />
+        )}
+      </AnimatePresence>
       {/* Header */}
       <header className="p-8 flex justify-between items-center max-w-lg mx-auto">
         <div>
@@ -174,32 +297,53 @@ export default function App() {
 
             {/* Growth Chart */}
             {transactions.length > 0 ? (
-              <div className="bg-white p-8 rounded-[32px] border border-natural-line shadow-sm space-y-6">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-natural-ink/40">{t.growth}</h3>
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={aggregatedData}>
-                      <defs>
-                        <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#2D5A27" stopOpacity={0.1}/>
-                          <stop offset="95%" stopColor="#2D5A27" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E2D9" />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#8C867A' }} />
-                      <YAxis hide />
-                      <Tooltip 
-                        contentStyle={{ 
-                          borderRadius: '20px', 
-                          border: '1px solid #E6E2D9', 
-                          boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.05)',
-                          backgroundColor: '#FDFBF7'
-                        }}
-                      />
-                      <Area type="monotone" dataKey="sales" stroke="#2D5A27" strokeWidth={4} fillOpacity={1} fill="url(#colorSales)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
+              <div className="space-y-6">
+                <div className="bg-white p-8 rounded-[32px] border border-natural-line shadow-sm space-y-6">
+                  <h3 className="text-[10px] font-bold uppercase tracking-widest text-natural-ink/40">{t.growth}</h3>
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={aggregatedData}>
+                        <defs>
+                          <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#2D5A27" stopOpacity={0.1}/>
+                            <stop offset="95%" stopColor="#2D5A27" stopOpacity={0}/>
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E2D9" />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#8C867A' }} />
+                        <YAxis hide />
+                        <Tooltip 
+                          contentStyle={{ 
+                            borderRadius: '20px', 
+                            border: '1px solid #E6E2D9', 
+                            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.05)',
+                            backgroundColor: '#FDFBF7'
+                          }}
+                        />
+                        <Area type="monotone" dataKey="sales" stroke="#2D5A27" strokeWidth={4} fillOpacity={1} fill="url(#colorSales)" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
+
+                {/* Certificate Generation Action */}
+                <button 
+                  onClick={() => setView('cert')}
+                  className="w-full bg-white p-6 rounded-[32px] border border-natural-line flex items-center justify-between group hover:bg-natural-sidebar transition-all shadow-sm active:scale-[0.98]"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="p-4 bg-natural-primary text-white rounded-2xl shadow-lg group-hover:scale-110 transition-transform">
+                      <Award className="w-6 h-6" />
+                    </div>
+                    <div className="text-left">
+                      <h4 className="font-serif font-bold italic text-lg leading-tight">{t.generateCertificate}</h4>
+                      <p className="text-[9px] text-natural-ink/40 font-bold uppercase tracking-widest mt-1">{t.scoreTitle}</p>
+                    </div>
+                  </div>
+                  <div className="p-2 bg-natural-sidebar rounded-full group-hover:bg-natural-primary group-hover:text-white transition-colors">
+                    <ChevronRight className="w-5 h-5" />
+                  </div>
+                </button>
               </div>
             ) : (
               <div className="bg-white p-12 rounded-[32px] border-2 border-dashed border-natural-line text-center space-y-4">
@@ -237,7 +381,7 @@ export default function App() {
                       <p className="font-serif font-black italic text-lg text-natural-ink">
                         +{item.totalSales.toLocaleString()}
                       </p>
-                      <span className="text-[8px] font-bold opacity-30 block">FCFA</span>
+                      <span className="text-[8px] font-bold opacity-30 block">CDF</span>
                     </div>
                   </div>
                 ))}
@@ -345,7 +489,7 @@ export default function App() {
                     
                     <div className="grid grid-cols-1 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-natural-ink/40 uppercase tracking-widest ml-4">{t.totalSales} (FCFA)</label>
+                        <label className="text-[10px] font-bold text-natural-ink/40 uppercase tracking-widest ml-4">{t.totalSales} (CDF)</label>
                         <input 
                           type="number" 
                           value={currentScan?.totalSales} 

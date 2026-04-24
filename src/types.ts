@@ -31,4 +31,13 @@ export interface Translations {
   save: string;
   cancel: string;
   noData: string;
+  certificateTitle: string;
+  generateCertificate: string;
+  scoreTitle: string;
+  scoreDescription: string;
+  certificateSubtitle: string;
+  issuedTo: string;
+  issuedOn: string;
+  auditPeriod: string;
+  healthLevel: string;
 }
